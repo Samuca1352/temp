@@ -1,0 +1,67 @@
+### ================================================================
+###  LOGIN (necessário para gerar o token JWT)
+### ================================================================
+
+# @name loginAutenticado
+POST http://localhost:40000/Login HTTP/1.1
+content-type: application/json
+
+{
+  "username": "qwe",
+  "password": "qwe"
+}
+
+### Seta o token e username retornados pelo login
+@accessToken = {{loginAutenticado.response.body.$.token}}
+@username = {{loginAutenticado.response.body.$.username}}
+
+### 1 - Buscar todos os clientes
+### GET /clientes
+### Controller: getAllClientes
+GET http://localhost:40000/clientes HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+### 2️ -  Buscar cliente por ID
+### GET /clientes/:id
+### Controller: getClienteByID
+GET http://localhost:40000/clientes/2 HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+### 3️ - Inserir novo cliente
+### POST /clientes
+### Controller: insertClientes
+POST http://localhost:40000/clientes HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "Nome": "Micheli Magalhães Corsino",
+  "CPF_CNPJ": "111.222.333-44"
+}
+
+### 4️ - Atualizar cliente existente
+### PUT /clientes/:id
+### Controller: updateClientes
+PUT http://localhost:40000/clientes/4 HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "Nome": "Micheli Corsino (Atualizado)",
+  "CPF_CNPJ": "999.888.777-00"
+}
+
+### 5️ - Excluir cliente (soft delete)
+### DELETE /clientes/:id
+### Controller: deleteClientes
+DELETE http://localhost:40000/clientes/4 HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+### 6️ - Verificar se o cliente removido não aparece mais
+### GET /clientes
+GET http://localhost:40000/clientes HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}

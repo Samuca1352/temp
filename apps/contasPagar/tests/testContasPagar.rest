@@ -1,0 +1,70 @@
+### ================================================================
+###  LOGIN (necessário para gerar o token JWT)
+### ================================================================
+
+# @name loginAutenticado
+POST http://localhost:40000/Login HTTP/1.1
+content-type: application/json
+
+{  
+  "username": "qwe",
+  "password": "qwe"
+}
+
+### Seta o token
+@accessToken = {{loginAutenticado.response.body.$.token}}
+@username = {{loginAutenticado.response.body.$.username}}
+
+### 1️ - Buscar todas as contas a pagar
+### GET /contas-pagar
+GET http://localhost:40000/contas-pagar HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+### 2️ - Buscar conta por ID
+### GET /contas-pagar/:id
+# OBS: Use o ID de uma conta existente ou variável {{contaID}} após inserção
+GET http://localhost:40000/contas-pagar/1 HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+### 3️ - Inserir conta a pagar
+### POST /contas-pagar
+POST http://localhost:40000/contas-pagar HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+    "Descricao": "Conta de Luz - Elektro",
+    "Valor": 250.80,
+    "DataVencimento": "2025-11-20",
+    "ID_Cliente": 1 
+}
+
+### Captura o ID da conta inserida para uso em testes subsequentes
+@contaID = 7
+
+### 4️ - Atualizar conta a pagar
+### PUT /contas-pagar/:id
+PUT http://localhost:40000/contas-pagar/{{contaID}} HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+    "Descricao": "Aluguel Escritório",
+    "Valor": 1200.00,
+    "DataVencimento": "2025-11-10",
+    "ID_Cliente": 2
+}
+
+### 5️ - Excluir conta a pagar (soft delete)
+### DELETE /contas-pagar/:id
+DELETE http://localhost:40000/contas-pagar/{{contaID}} HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+### 6️ - Verificar se a conta excluída não aparece mais
+### GET /contas-pagar
+GET http://localhost:40000/contas-pagar HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
